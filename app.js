@@ -81,7 +81,7 @@ const JN={Kagoshima:'鹿児島'}; for(const n in ST)JN[ST[n][1]]=n=='川内'?'�
 const JR=new RegExp('\\b('+Object.keys(JN).sort((a,b)=>b.length-a.length).join('|')+')\\b');
 const segs=t=>t.split(JR).map((x,i)=>i%2?[JN[x],'ja']:[x.trim(),'en']).filter(([x])=>/[^\s.,!?]/.test(x));
 async function say(text,l='en',rate=l=='en'?.75:1){ hush(); const me=sq;
-  for(const[t,g]of l=='en'?segs(text):[[text,l]]){ if(me!=sq)return; await one(t,g,g==l?rate:.95) } }
+  for(const[t,g]of Array.isArray(text)?text:l=='en'?segs(text):[[text,l]]){ if(me!=sq)return; await one(t,g,g==l?rate:.95) } }
 function one(text,l,rate){
   if(!('speechSynthesis' in window))return cloud(text,l);
   const vs=speechSynthesis.getVoices(), mine=vs.filter(v=>v.lang.toLowerCase().startsWith(l));
@@ -228,7 +228,7 @@ parent(){ return`<main id="parent" class="wrap"><div class="row" style="justify-
  <div>${ms.length?'まちがえやすいことば: '+ms.map(([w,n])=>`<span class="en" lang="en">${esc(w)}</span>（${Number(n)}回）`).join('、'):'まちがえたことばはまだありません'}</div></section>`}).join('')}
  <section class="pc"><h2>べつの端末へのひきつぎ</h2><p>今の端末で「コードをコピー」を押し、別の端末のこの画面に貼り付けて「読みこむ」を押します。両方の端末に記録があるときは、進んでいるほうが残ります。</p>
  <label for="cd">ひきつぎコード<textarea id="cd" rows="3" autocomplete="off" spellcheck="false"></textarea></label><div class="row"><button class="pl" data-a="copy">コードをコピー</button><button class="pl" data-a="load">読みこむ</button></div><p id="cm" aria-live="polite"></p></section>
- <section class="pc"><h2>つかいかた</h2><p>東海道・山陽新幹線は英単語です。下りは単語を選び、上りは声に出します。のぞみ、ひかり、こだまの順に、止まる駅と問題が増えます。</p><p>ひとつの路線の列車をすべて、上りも下りもクリアすると、次の路線が開きます。順番は、山陽・九州（簡単な英会話）、東北（標準的な英会話）、上越・北陸（応用英会話）です。この3路線は、下りが文を声に出す練習、上りが相手の質問に答える英会話です。</p><p>5分遊ぶと、10分の休憩に入ります。問題の途中では止まらず、答え終わったところで休憩になり、終わると続きから再開できます。時間は端末ごとに数えるので、名前を変えても休憩は続きます。休憩の画面のボタンを長押しすると、早く終わらせられます。</p><p>駅は実際の列車の代表的な停車駅です。停車駅は列車や時期によって変わります。</p><p>発音の判定はブラウザの音声認識を使います。音声は、お使いのブラウザの提供元に送られて文字になる場合があります。このアプリは録音を保存しません。</p><p>判定は、その単語や文に聞こえたかどうかで決まります。小さな子の声は、正しく言えていても聞き取られないことがあります。その場合は判定を「やさしい」にするか、3回目以降に出る「合格にする」を長押ししてください。</p><p>${db?'記録はあなたのアカウントに保存され、同じアカウントで開いた別の端末でも続きから遊べます。':'記録はこの端末のブラウザに保存されています。'}</p><claude-share></claude-share></section></main>`}
+ <section class="pc"><h2>つかいかた</h2><p>東海道・山陽新幹線は英単語です。下りは単語を選び、上りは声に出します。のぞみ、ひかり、こだまの順に、止まる駅と問題が増えます。</p><p>ひとつの路線の列車をすべて、上りも下りもクリアすると、次の路線が開きます。順番は、山陽・九州（簡単な英会話）、東北（標準的な英会話）、上越・北陸（応用英会話）です。この3路線は、下りが文を声に出す練習、上りが相手の質問に答える英会話です。</p><p>5分遊ぶと、10分の休憩に入ります。問題の途中では止まらず、答え終わったところで休憩になり、終わると続きから再開できます。時間は端末ごとに数えるので、名前を変えても休憩は続きます。休憩の画面のボタンを長押しすると、早く終わらせられます。</p><p>駅は実際の列車の代表的な停車駅です。停車駅は列車や時期によって変わります。車内アナウンスの乗り換え案内は2026年12月時点の主な路線で、実際の旅行の案内には使わないでください。</p><p>発音の判定はブラウザの音声認識を使います。音声は、お使いのブラウザの提供元に送られて文字になる場合があります。このアプリは録音を保存しません。</p><p>判定は、その単語や文に聞こえたかどうかで決まります。小さな子の声は、正しく言えていても聞き取られないことがあります。その場合は判定を「やさしい」にするか、3回目以降に出る「合格にする」を長押ししてください。</p><p>${db?'記録はあなたのアカウントに保存され、同じアカウントで開いた別の端末でも続きから遊べます。':'記録はこの端末のブラウザに保存されています。'}</p><claude-share></claude-share></section></main>`}
 };
 const SKEY=KEY+'-screen', valid=s=>s&&s.v==2&&V[s.view];
 const persist=()=>{try{sessionStorage[SKEY]=JSON.stringify({at:Date.now(),S})}catch{}};
@@ -254,13 +254,34 @@ function clear(){ const k=K(),m=M(),n=S.play.miss.length,s=n==0?3:n==1?2:1,ride=
  put(k,m,S.dir,S.stage,Math.max(got(k,m,S.dir,S.stage),s));save(k);
  const nl=LINES.findIndex((_,i)=>!op[i]&&isOpen(k,i)), news=[...TR.flatMap((t,i)=>!ride[i]&&canRide(k,i)?[`${t.n}を えらべるように なったよ！`]:[]),...(nl>0?[`${LINES[nl].n}が はしれるように なったよ！`]:[])];
  go('ride',{play:null,ride:{stars:s,news,line:nl>0}});arrive() }
-/* 車内アナウンス: [画面の文, 読み上げる文, 言語] */
-function announce(){ const m=M(),d=S.dir,e=S.stage+1,N=len(m),s=stn(m,d,e),t=stn(m,d,N),last=e==N,sy=eki(m.st[idx(m,d,e)]),ty=eki(m.st[idx(m,d,N)]);
- return[ ...(e==1?[[`ごじょうしゃ ありがとうございます。この でんしゃは ${m.n}ごう、${t[0]}ゆきです。`,`ご乗車、ありがとうございます。この電車は、${yomi(m.n)}号、${ty}行きです。`,'ja'],[`Welcome aboard. This is the ${m.e} bound for ${t[1]}.`,,'en']]:[]),
- [`つぎは、${last?'しゅうてん、':''}${s[0]}に とまります。`,`次は、${last?'終点、':''}${sy}に、止まります。`,'ja'], [`The next stop is ${s[1]}.`,,'en'],
- [`まもなく、${last?'しゅうてん、':''}${s[0]}です。`,`まもなく、${last?'終点、':''}${sy}です。`,'ja'], [last?`We will soon arrive at ${s[1]}, our final stop.`:`We will soon arrive at ${s[1]}.`,,'en'] ] }
+/* 車内アナウンス: [画面の文, 読み上げる文(文字か [文,言語] の配列), 言語]
+   言い回しは実際の自動放送の型にならう。0,1=JR東海・西日本・九州、2,3=JR東日本 */
+const andEn=a=>a.length<2?a[0]:a.length==2?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
+function announce(){ const m=M(),d=S.dir,e=S.stage+1,N=len(m),nm=i=>m.st[idx(m,d,i)],s=stn(m,d,e),t=stn(m,d,N),last=e==N,sy=eki(nm(e)),ty=eki(nm(N)),east=m.l>1, o=[];
+ const ja=(a,b)=>o.push([a,b,'ja']), en=(a,b)=>o.push([a,b,'en']);
+ if(e==1){ ja('きょうも しんかんせんを ごりようくださいまして、ありがとうございます。','今日も、新幹線をご利用くださいまして、ありがとうございます。');
+  ja(`この でんしゃは、${m.n}ごう、${t[0]}ゆきです。`,`この電車は、${yomi(m.n)}号、${ty}行きです。`);
+  const mid=[...Array(N-1).keys()].map(i=>i+1);
+  if(EACH.includes(m.id))ja(`${t[0]}まで、かくえきに とまります。`,`終点、${ty}まで、各駅に止まります。`);
+  else if(mid.length<10)ja(`とちゅうの ていしゃえきは、${mid.map(i=>stn(m,d,i)[0]).join('、')}です。`,`途中の停車駅は、${mid.map(i=>eki(nm(i))).join('、')}です。`);
+  en(`Ladies and gentlemen, welcome to the Shinkansen. This is the ${m.e} superexpress bound for ${t[1]}.`) }
+ ja(`つぎは、${last?'しゅうてん、':''}${s[0]}に とまります。`,`次は、${last?'終点、':''}${sy}に、止まります。`); en(`The next stop is ${s[1]}.`);
+ ja(`まもなく、${last?'しゅうてん、':''}${s[0]}です。`,`まもなく、${last?'終点、':''}${sy}です。`);
+ const w=norikae(nm(e),m), w3=w.slice(0,3), more=w.length>3;
+ if(w.length)ja(`${w.map(x=>x.ja).join('、')}は、おのりかえです。`,`${w.map(x=>x.y).join('、')}は、お乗り換えです。`);
+ ja('おおりの かたは、おわすれものの ないよう、おしたくください。','お降りの方は、お忘れ物のないよう、お支度ください。');
+ if(last)ja('きょうも しんかんせんを ごりようくださいまして、ありがとうございました。','今日も、新幹線をご利用くださいまして、ありがとうございました。');
+ en(last?`Ladies and gentlemen, we will soon arrive at ${s[1]}, our final stop.`:east?`We will soon be arriving at ${s[1]}.`:`Ladies and gentlemen, we will soon make a brief stop at ${s[1]}.`);
+ if(w.length){ const nmE=w3.map(x=>'the '+x.en.replace('=','').replace('|',' ').trim()), all=[...nmE,...(more?['other lines']:[])], pre=east?'Please change here for ':'Passengers changing to ', post=east?'.':`, please transfer here at ${s[1]}.`;
+  // 路線名だけ日本語の声で読む
+  const say3=[[pre,'en']]; w3.forEach((x,i)=>{const[p,q]=x.en.split('|');if(x.en[0]=='=')say3.push(['the '+x.en.slice(1),'en']);else{say3.push([i==w3.length-1&&!more&&i?'and the':'the','en'],[x.y.replace(/(新幹線|線|鉄道|電鉄|モノレール|ライトレール)$/,'').replace(/^(地下鉄|特急)/,''),'ja']);if(q)say3.push([q+(i<w3.length-1||more||!east?',':'.'),'en'])}});
+  if(more)say3.push(['and other lines','en']); if(!east)say3.push(...segs(post.slice(2)));
+  const join=[];for(const[x,g]of say3){const l=join[join.length-1];if(l&&l[1]==g)l[0]=l[0].trim()+' '+x;else join.push([x,g])}
+  en(pre+andEn(all)+post,join) }
+ if(last)en('Thank you for traveling with us, and we look forward to serving you again.');
+ return o }
 async function arrive(){ const t=tk; melody(); await wait(1700);
- for(const[show,read,l]of announce()){ if(t!=tk)return; const el=$('#led');if(el){el.textContent=show;el.lang=l} await Promise.all([say(read||show,l,l=='en'?.88:1),wait(2600)]); await wait(300) }
+ for(const[show,read,l]of announce()){ if(t!=tk)return; const el=$('#led');if(el){el.textContent=show;el.lang=l;el.classList.toggle('lg',show.length>46)} await Promise.all([say(read||show,l,l=='en'?.88:1),wait(2600)]); await wait(300) }
  if(t==tk)stopTrain() }
 const stopTrain=()=>{tk++;hush();S.ride.stop=Date.now();good();render()};
 const A={ users:()=>go('users',{del:null}), lines:()=>go('lines',{play:null}), new:()=>go('form',{form:{name:'',train:0}}), edit:()=>go('form',{form:{name:K().name,train:K().train,edit:1}}),
