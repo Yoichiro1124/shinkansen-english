@@ -47,6 +47,26 @@ const clean=v=>v&&/^k[a-z0-9]{0,24}$/.test(v.id)&&typeof v.name=='string'&&v.nam
 function load(txt){ try{ const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(txt.replace(/\s/g,'')),c=>c.charCodeAt(0)))).map(clean).filter(Boolean);
   for(const k of a){kids[k.id]=kids[k.id]?.deleted?k:merge(kids[k.id],k);push(k.id)} local(); return a.length }catch{return 0} }
 
+/* ---------- 休憩 ----------
+   PLAY だけ遊んだら REST だけ休む。端末ごとに数える(名前を変えても続けて遊べない)。
+   数えるのは、画面が出ていて1分以内にさわっている間だけ。REST以上はなれていたら数え直す */
+const PLAY=5*6e4, REST=10*6e4, PV=['home','lines','play','ride'];
+let R={p:0,u:0,l:0}, touched=Date.now(), prev=Date.now();
+try{R={...R,...JSON.parse(localStorage[KEY+'-rest']||'{}')}}catch{}
+if(R.u>Date.now()+REST)R.u=Date.now()+REST;
+const keepR=()=>{try{localStorage[KEY+'-rest']=JSON.stringify(R)}catch{}}, due=()=>R.p>=PLAY, resting=()=>R.u>Date.now();
+const mmss=()=>{const s=Math.max(0,Math.ceil((R.u-Date.now())/1000));return`${Math.floor(s/60)}ふん ${s%60}びょう`};
+function rest(){ tk++;quit?.();quit=null;hush();R={p:0,u:Date.now()+REST,l:Date.now()};keepR();S.back=S.view;S.view='rest';render();scrollTo(0,0);
+  tone([[659,0,.4],[523,.35,.4],[392,.7,.8]]);later(()=>say('たくさん走りました。これから10分間、休憩します。','ja'),1500) }
+function resume(){ R={p:0,u:0,l:Date.now()};keepR();touched=Date.now();tk++;hush();const v=S.back||'home';S.view=v;S.back=null;
+  if(v=='play'&&S.play)return ask(); if(v=='ride'&&S.ride&&!S.ride.stop){render();return arrive()} render() }
+function tick(){ const now=Date.now(),dt=Math.min(now-prev,2000);prev=now;
+  if(R.u){ if(now<R.u){const e=$('#left');if(e){e.textContent=mmss();$('#rb').style.width=100-(R.u-now)/REST*100+'%'}return}
+    R={p:0,u:0,l:now};keepR();if(S.view=='rest'){render();melody();later(()=>say('休憩、おわりです。出発できます。','ja'),1700)}return }
+  if(!document.hidden&&PV.includes(S.view)&&now-touched<6e4){ if(now-R.l>=REST)R.p=0; R.p+=dt;R.l=now;keepR() }
+  document.body.classList.toggle('warn',PV.includes(S.view)&&R.p>=PLAY-6e4);
+  if(due()&&!document.hidden&&(S.view=='home'||S.view=='lines'||(S.view=='ride'&&S.ride.stop&&now-S.ride.stop>8000)||(S.view=='play'&&R.p>=PLAY+6e4&&!S.play.ok&&!rec)))rest() }
+
 /* ---------- 音 ---------- */
 let ac,tts=null,utt,sq=0;
 const tone=(ns,t='triangle')=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();ns.forEach(([f,s,l])=>{const o=ac.createOscillator(),g=ac.createGain(),b=ac.currentTime+s;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.001,b);g.gain.linearRampToValueAtTime(.18,b+.02);g.gain.exponentialRampToValueAtTime(.001,b+l);o.connect(g).connect(ac.destination);o.start(b);o.stop(b+l)})}catch{}};
@@ -199,6 +219,8 @@ ride(){ const r=S.ride,m=M(),d=S.dir,e=S.stage+1,s=stn(m,d,e),k=K(),i=idx(m,d,e)
  ${stars(r.stars)}<p>${s[3]}</p>${(r.news||[]).map(x=>`<p class="new">${x}</p>`).join('<br>')}
  <div class="row" style="margin-top:14px"><button class="pl" data-a="home">ちずを みる</button>${r.line?`<button class="go" data-a="lines">あたらしい ろせんへ</button>`:e<len(m)?`<button class="go" data-a="go" data-v="${e}">つぎの えきへ</button>`:`<button class="go" data-a="lines">ほかの でんしゃ</button>`}</div>`
  :`<h1>ごうかく！</h1><div class="led" id="led" aria-live="polite"></div><button class="pl" data-a="skip">アナウンスを とばす</button>`}</div></main>`},
+rest(){ const k=K(),on=resting(),m=M();return`<main id="rest" style="${col()};display:flex;flex-direction:column"><div class="scene">${scene(m.st[0],S.dir||'down',trOf(k,m))}</div><div class="info">${on?`<h1>きゅうけい ちゅう</h1><p>しんかんせんも おやすみ。とおくを みたり、おみずを のんだり しよう。</p><p class="left">あと <b id="left">${mmss()}</b></p><div class="bar"><i id="rb" style="width:${100-(R.u-Date.now())/REST*100}%;background:var(--yel)"></i></div><button class="pl hold" data-h="endrest">おうちのかたが きゅうけいを おわらせる（ながおし）</button>`
+ :`<h1>しゅっぱつ できるよ！</h1><p>しっかり やすめたね。</p><button class="go" data-a="resume">つづきから</button>`}</div></main>`},
 parent(){ return`<main id="parent" class="wrap"><div class="row" style="justify-content:space-between"><h1>おうちのかたへ</h1><button class="pl" data-a="users">${ic('bk')}もどる</button></div>
  ${list().map(k=>{const ms=Object.entries(k.miss).sort((a,b)=>b[1]-a[1]).slice(0,8),id=esc(k.id);return`<section class="pc"><div class="row" style="justify-content:space-between"><h2>${esc(k.name)}</h2>${S.del==k.id?`<span class="row"><span class="red">記録もすべて消えます</span><button class="pl red" data-a="delok" data-v="${id}">削除する</button><button class="pl" data-a="delno">やめる</button></span>`:`<button class="pl red" data-a="del" data-v="${id}">削除</button>`}</div>
  <div class="two">${LINES.map((l,i)=>{const a=inLine(i).reduce((x,m)=>x+both(k,m),0),n=inLine(i).reduce((x,m)=>x+2*len(m),0),free=i==0||lineDone(k,i-1);return`<div class="lr"><span>${l.k}</span><span>${a} / ${n}駅</span>${bar(a/n,l.c)}${free?'':`<label class="ck" for="op${i}${id}"><input type="checkbox" id="op${i}${id}" data-op="${i}" data-k="${id}" ${k.open?.[i]?'checked':''}>クリア前でも遊べるようにする</label>`}</div>`}).join('')}</div>
@@ -206,19 +228,21 @@ parent(){ return`<main id="parent" class="wrap"><div class="row" style="justify-
  <div>${ms.length?'まちがえやすいことば: '+ms.map(([w,n])=>`<span class="en" lang="en">${esc(w)}</span>（${Number(n)}回）`).join('、'):'まちがえたことばはまだありません'}</div></section>`}).join('')}
  <section class="pc"><h2>べつの端末へのひきつぎ</h2><p>今の端末で「コードをコピー」を押し、別の端末のこの画面に貼り付けて「読みこむ」を押します。両方の端末に記録があるときは、進んでいるほうが残ります。</p>
  <label for="cd">ひきつぎコード<textarea id="cd" rows="3" autocomplete="off" spellcheck="false"></textarea></label><div class="row"><button class="pl" data-a="copy">コードをコピー</button><button class="pl" data-a="load">読みこむ</button></div><p id="cm" aria-live="polite"></p></section>
- <section class="pc"><h2>つかいかた</h2><p>東海道・山陽新幹線は英単語です。下りは単語を選び、上りは声に出します。のぞみ、ひかり、こだまの順に、止まる駅と問題が増えます。</p><p>ひとつの路線の列車をすべて、上りも下りもクリアすると、次の路線が開きます。順番は、山陽・九州（簡単な英会話）、東北（標準的な英会話）、上越・北陸（応用英会話）です。この3路線は、下りが文を声に出す練習、上りが相手の質問に答える英会話です。</p><p>駅は実際の列車の代表的な停車駅です。停車駅は列車や時期によって変わります。</p><p>発音の判定はブラウザの音声認識を使います。音声は、お使いのブラウザの提供元に送られて文字になる場合があります。このアプリは録音を保存しません。</p><p>判定は、その単語や文に聞こえたかどうかで決まります。小さな子の声は、正しく言えていても聞き取られないことがあります。その場合は判定を「やさしい」にするか、3回目以降に出る「合格にする」を長押ししてください。</p><p>${db?'記録はあなたのアカウントに保存され、同じアカウントで開いた別の端末でも続きから遊べます。':'記録はこの端末のブラウザに保存されています。'}</p><claude-share></claude-share></section></main>`}
+ <section class="pc"><h2>つかいかた</h2><p>東海道・山陽新幹線は英単語です。下りは単語を選び、上りは声に出します。のぞみ、ひかり、こだまの順に、止まる駅と問題が増えます。</p><p>ひとつの路線の列車をすべて、上りも下りもクリアすると、次の路線が開きます。順番は、山陽・九州（簡単な英会話）、東北（標準的な英会話）、上越・北陸（応用英会話）です。この3路線は、下りが文を声に出す練習、上りが相手の質問に答える英会話です。</p><p>5分遊ぶと、10分の休憩に入ります。問題の途中では止まらず、答え終わったところで休憩になり、終わると続きから再開できます。時間は端末ごとに数えるので、名前を変えても休憩は続きます。休憩の画面のボタンを長押しすると、早く終わらせられます。</p><p>駅は実際の列車の代表的な停車駅です。停車駅は列車や時期によって変わります。</p><p>発音の判定はブラウザの音声認識を使います。音声は、お使いのブラウザの提供元に送られて文字になる場合があります。このアプリは録音を保存しません。</p><p>判定は、その単語や文に聞こえたかどうかで決まります。小さな子の声は、正しく言えていても聞き取られないことがあります。その場合は判定を「やさしい」にするか、3回目以降に出る「合格にする」を長押ししてください。</p><p>${db?'記録はあなたのアカウントに保存され、同じアカウントで開いた別の端末でも続きから遊べます。':'記録はこの端末のブラウザに保存されています。'}</p><claude-share></claude-share></section></main>`}
 };
 const SKEY=KEY+'-screen', valid=s=>s&&s.v==2&&V[s.view];
 const persist=()=>{try{sessionStorage[SKEY]=JSON.stringify({at:Date.now(),S})}catch{}};
 function render(){ if(!['users','parent'].includes(S.view)&&!(S.view=='form'&&!S.form.edit)&&(!K()||K().deleted))S={v:2,view:'users'};
+ if(resting()&&PV.includes(S.view)){S.back=S.view;S.view='rest'}
+ document.body.classList.toggle('warn',PV.includes(S.view)&&R.p>=PLAY-6e4);
  $('#app').innerHTML=V[S.view](); persist();
  if(S.view=='home'){const m=$('#map'),h=m.querySelector('.here');if(h)m.scrollLeft=h.offsetLeft-m.offsetLeft-m.clientWidth/2+h.offsetWidth/2} }
-const go=(v,x={})=>{tk++;quit?.();quit=null;hush();S={...S,view:v,...x};render();scrollTo(0,0)};
+const go=(v,x={})=>{tk++;quit?.();quit=null;hush();S={...S,view:v,...x};if(due()&&(v=='home'||v=='lines'))return rest();render();scrollTo(0,0)};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const later=(f,ms)=>{const t=tk;setTimeout(()=>t==tk&&f(),ms)};
 const sayE=t=>say(t,'en',[.75,.8,.88,.95][LN().lv]);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function ask(){ const p=S.play,c=p.q[p.i];Object.assign(p,{sel:null,bad:[],ok:0,msg:'',tries:0,step:0,hint:0});
+function ask(){ if(due())return rest(); const p=S.play,c=p.q[p.i];Object.assign(p,{sel:null,bad:[],ok:0,msg:'',tries:0,step:0,hint:0});
  if(p.phase=='quiz'||p.phase=='talk')p.opts=shuf([c,...shuf(p.it.map((_,i)=>i).filter(i=>i!=c)).slice(0,2)]);
  tk++;render(); later(()=>p.phase=='quiz'?say(yomi(it().ja)+'は、どれ？','ja'):sayE(p.phase=='talk'?it().q:it().en),350) }
 function start(n){ const m=M(),w=items(m,n),q=shuf(w.map((_,i)=>i)),phase=m.l?(S.dir=='up'?'talk':'speak'):(S.dir=='up'?'speak':'learn');
@@ -238,12 +262,12 @@ function announce(){ const m=M(),d=S.dir,e=S.stage+1,N=len(m),s=stn(m,d,e),t=stn
 async function arrive(){ const t=tk; melody(); await wait(1700);
  for(const[show,read,l]of announce()){ if(t!=tk)return; const el=$('#led');if(el){el.textContent=show;el.lang=l} await Promise.all([say(read||show,l,l=='en'?.88:1),wait(2600)]); await wait(300) }
  if(t==tk)stopTrain() }
-const stopTrain=()=>{tk++;hush();S.ride.stop=1;good();render()};
+const stopTrain=()=>{tk++;hush();S.ride.stop=Date.now();good();render()};
 const A={ users:()=>go('users',{del:null}), lines:()=>go('lines',{play:null}), new:()=>go('form',{form:{name:'',train:0}}), edit:()=>go('form',{form:{name:K().name,train:K().train,edit:1}}),
  cancel:()=>go(S.form.edit?'lines':'users'), tr:v=>{S.form.name=$('#nm').value;S.form.train=+v;render()},
  pick:v=>{let m=lastMode(kids[v]);if(!isOpen(kids[v],MD(m).l))m='nozomi';go('home',{kid:v,mode:m,dir:S.dir||'down'})},
  mode:v=>{const k=K();if(!isOpen(k,MD(v).l))return;if(k.last!=v){k.last=v;save(k)}go('home',{mode:v,dir:at(k,MD(v),'down')==len(MD(v))?'up':'down'})},
- dir:v=>go('home',{dir:v}), home:()=>go('home',{play:null}), go:v=>start(+v), skip:()=>stopTrain(),
+ dir:v=>go('home',{dir:v}), home:()=>go('home',{play:null}), go:v=>start(+v), skip:()=>stopTrain(), resume:()=>{if(!resting())resume()},
  hear:()=>{if(rec){quit?.();render()}sayE(it().en)}, hearq:()=>{if(rec){quit?.();render()}sayE(it().q)}, hint:()=>{S.play.hint=1;render()},
  nextw:()=>{const p=S.play;if(++p.i>=p.q.length){p.phase='quiz';p.i=0;p.q=shuf(p.q)}ask()},
  sel:v=>{S.play.sel=+v;S.play.msg='';render();sayE(S.play.it[v].en)},
@@ -259,9 +283,10 @@ const A={ users:()=>go('users',{del:null}), lines:()=>go('lines',{play:null}), n
  copy:async()=>{const t=$('#cd');t.value=code();t.select();let ok=0;try{await navigator.clipboard.writeText(t.value);ok=1}catch{try{ok=document.execCommand('copy')}catch{}}$('#cm').textContent=ok?'コピーしました。':'コードを表示しました。長押しなどでコピーしてください。'},
  load:()=>{const n=load($('#cd').value);if(n)render();$('#cm').textContent=n?`${n}人分の記録を読みこみました。`:'コードを読みこめませんでした。全体を貼り付けたか確かめてください。'},
  del:v=>{S.del=v;render()}, delno:()=>{S.del=null;render()}, delok:v=>{kids[v]={id:v,deleted:true,t:Date.now()};local();push(v);S.del=null;list().length?render():go('users')} };
-const H={parent:()=>go('parent',{del:null}), adult:()=>{quit?.();pass()}};
+const H={endrest:()=>resume(), parent:()=>go('parent',{del:null}), adult:()=>{quit?.();pass()}};
 document.addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(h){if(e.detail===0)H[h.dataset.h]();return}
  const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+for(const x of['pointerdown','keydown','scroll'])document.addEventListener(x,()=>touched=Date.now(),true);
 let ht;const un=()=>{clearTimeout(ht);document.querySelectorAll('.hold.on').forEach(x=>x.classList.remove('on'))};
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(h){h.classList.add('on');ht=setTimeout(()=>{un();H[h.dataset.h]()},950)}});
 for(const x of['pointerup','pointercancel'])document.addEventListener(x,un);
@@ -279,6 +304,7 @@ function boot(d){ let s=d&&d.S; if(!valid(s)){s=null;try{const o=JSON.parse(sess
  if(valid(s))S=s; render();
  if(S.view=='ride'&&!S.ride.stop)arrive();
  if(S.view=='play'&&S.play.ok){S.play.ok=0;S.play.msg='';render()} }
+setInterval(tick,1000);
 const hot=window.claude?.hot; hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 if('speechSynthesis' in window)speechSynthesis.getVoices();

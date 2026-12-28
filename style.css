@@ -103,3 +103,7 @@ body{word-break:auto-phrase}.nw{white-space:nowrap}.ms svg.t{background:linear-g
 .lr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.lr .bar{grid-column:1/-1}
 textarea{font:14px/1.4 monospace;padding:10px;border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}textarea:focus-visible{outline:4px solid var(--yel)}
 .pc .pl{background:var(--bg);border:2px solid var(--line)}
+/* 休憩 */
+#warn{display:none;height:30px;line-height:30px;background:var(--yel);color:#10254f;text-align:center;font-size:15px}.warn #warn{display:block}.warn #app{min-height:calc(100% - 30px)}
+#rest{flex:1 0 auto}#rest .scene{flex:1 0 220px;--night:.5;background:linear-gradient(#0b1440,#3a3f86)}#rest .info{display:grid;gap:12px;justify-items:center;align-content:center}#rest .bar{width:min(100%,460px)}
+.left{font-size:20px}.left b{font-size:34px;font-variant-numeric:tabular-nums}
