@@ -1,0 +1,105 @@
+:root{color-scheme:light dark;--sky1:light-dark(#2c9be8,#0b1440);--sky2:light-dark(#bfe9ff,#3a3f86);--bg:light-dark(#fff,#111a3d);--ink:light-dark(#10254f,#f2f6ff);--sub:light-dark(#4a5a7c,#b7c3e6);--soft:light-dark(#e4f1fc,#1f2b5c);--line:light-dark(#b9d3ec,#3b4a86);--blue:#1351b4;--up:#c93a1e;--yel:#ffd21f;--night:light-dark(0,.42)}
+:root[data-theme=light]{color-scheme:light;--night:0}:root[data-theme=dark]{color-scheme:dark;--night:.42}
+@media(prefers-color-scheme:light){:root:not([data-theme]){--night:0}}@media(prefers-color-scheme:dark){:root:not([data-theme]){--night:.42}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{min-height:100%;display:flex;flex-direction:column}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,6vw,46px);line-height:1.15;font-weight:800}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px #10254f}
+button:disabled{cursor:default}
+svg.i{width:1.5em;height:1.5em;flex:none;fill:currentColor}
+.en{font-family:Andika,"Comic Sans MS",sans-serif;font-weight:700}
+.go{background:var(--yel);color:#10254f;border-radius:20px;padding:12px 28px;font-size:22px;font-weight:800;box-shadow:0 5px 0 #c99a00;display:inline-flex;gap:10px;align-items:center;justify-content:center}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #c99a00}.go:disabled{opacity:.4}
+.pl{background:var(--soft);border-radius:16px;padding:8px 18px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.hold::after{content:"";position:absolute;inset:0;background:var(--yel);opacity:.55;transform:scaleX(0);transform-origin:left}
+.hold.on::after{transform:scaleX(1);transition:transform .9s linear}
+.scene{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden;flex:none}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.over{position:absolute;inset:0 0 auto;padding:14px max(16px,4vw);display:flex;gap:10px;justify-content:space-between;align-items:start}
+.over .pl{background:light-dark(#fffffff0,#111a3df0)}
+.wrap{width:100%;max-width:1000px;margin:auto;padding:20px 16px}
+/* 運転士をえらぶ */
+#users .scene{height:42vh;min-height:270px}
+#users h1{text-align:center;margin-bottom:16px}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),300px));justify-content:center;gap:14px}
+.kid{background:var(--soft);border-radius:22px;padding:16px;text-align:left}.kid:hover{background:var(--line)}
+.kid b{display:block;font-size:26px;line-height:1.2;overflow-wrap:anywhere}.kid svg{width:100%;display:block;margin-bottom:10px}.kid span{color:var(--sub);font-size:15px}
+.add{display:grid;place-content:center;justify-items:center;border:3px dashed var(--line);background:none;font-size:20px;min-height:120px}
+.foot{text-align:center;margin-top:22px}
+form{display:grid;gap:18px;max-width:640px;margin:auto}
+label{display:grid;gap:6px}
+input,select{font:inherit;font-size:22px;padding:12px 16px;border:3px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);width:100%}
+select{font-size:16px;padding:8px 10px;min-height:48px}
+.trs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.trs button{background:var(--soft);border-radius:16px;padding:12px;font-size:14px;border:4px solid transparent}.trs button.on{border-color:var(--yel)}
+.trs button:disabled svg{filter:brightness(0) opacity(.3)}.trs svg{width:100%;display:block;margin-bottom:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+/* ろせん */
+#home,#play,#ride{flex:1 0 auto}#home .scene,#ride .scene{flex:1 0 220px}
+.dirs{display:grid;grid-template-columns:1fr 1fr}
+.dirs button{padding:10px 8px;line-height:1.25;color:#fff;background:light-dark(#7f8eab,#46537f);font-size:15px;font-weight:700}
+.dirs b{display:block;font-size:21px}.dirs button.on.down{background:var(--lc)}.dirs button.on.up{background:var(--up)}
+.map{display:flex;overflow-x:auto;padding:52px 45vw 10px;scrollbar-width:thin}
+.map button{flex:none;width:92px;position:relative;padding:34px 2px 4px;font-size:14px;line-height:1.25;display:flex;flex-direction:column;align-items:center;color:var(--ink)}
+.map button::before{content:"";position:absolute;top:10px;left:0;right:0;height:12px;background:var(--line)}
+.map button.done::before{background:var(--c)}.map button:first-child::before{left:50%}.map button:last-child::before{right:50%}
+.map i{position:absolute;top:2px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:6px solid var(--line)}
+.map .done i{border-color:var(--c)}.map .next i{border-color:var(--yel);animation:pulse 1.2s infinite}
+.map .lock{color:var(--sub)}.map .here svg.t{position:absolute;top:-42px;width:112px;height:38px}
+.map .up svg.t,.flip{transform:scaleX(-1)}
+@keyframes pulse{50%{transform:scale(1.35)}}
+.stars{display:inline-flex;gap:1px;height:20px}.stars svg{width:18px;height:18px;fill:var(--line)}.stars .f{fill:#f2a900}
+.dep{padding:6px 16px 20px;text-align:center}
+/* もんだい */
+#play{background:var(--c);color:#fff}
+.top{display:flex;gap:12px;align-items:center;padding:12px 16px}.top .bk{background:#fff;color:#10254f;border-radius:50%;width:48px;flex:none;display:grid;place-items:center}
+.rail{flex:1;height:10px;border-radius:9px;background:#ffffff55;position:relative;margin-right:46px;margin-left:46px}.rail svg{position:absolute;width:84px;bottom:5px;transform:translateX(-50%);transition:left .5s}
+.rail svg.flip{transform:translateX(-50%) scaleX(-1)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4vh,24px);padding:8px 16px 24px;text-align:center}
+.tk{background:#fff;color:#10254f;border-radius:18px;width:min(100%,520px);padding:16px 26px 20px;position:relative;box-shadow:0 8px 0 #00000030;-webkit-mask:radial-gradient(circle 13px at 0 50%,#0000 98%,#000) 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 50%,#0000 98%,#000) 100%/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 50%,#0000 98%,#000) 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 50%,#0000 98%,#000) 100%/51% 100% no-repeat}
+.pic{font-size:clamp(84px,17vh,140px);line-height:1.15;font-family:"M PLUS Rounded 1c","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:800;color:#1351b4}
+.tk .big{font-size:clamp(38px,9vw,60px);line-height:1.15;display:block}.tk .sm{font-size:21px;color:#4a5a7c}
+.ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,760px)}
+.ch button{background:#fff;color:#10254f;border-radius:20px;min-height:104px;padding:10px 4px;font-size:clamp(20px,5.2vw,34px);line-height:1.1;border:6px solid transparent;display:grid;justify-items:center;align-content:center;gap:6px}
+.ch button svg{color:var(--c);width:1.1em;height:1.1em}.ch button.on{border-color:var(--yel);transform:translateY(-6px)}.ch button.no{opacity:.35}.ch button.ok{background:var(--yel)}
+.msg{min-height:1.5em;font-size:21px}
+.mic{width:124px;height:124px;border-radius:50%;background:var(--yel);color:#10254f;display:grid;place-items:center;box-shadow:0 7px 0 #00000038}.mic svg{width:64px;height:64px}
+.mic.on{background:#fff;color:var(--up);animation:pulse2 1s infinite}@keyframes pulse2{50%{box-shadow:0 0 0 22px #ffffff40}}
+#play .pl{background:#fff;color:#10254f}
+/* とうちゃく */
+.sign{background:#fff;color:#10254f;width:min(100%,460px);margin:0 auto 14px;text-align:center;border-radius:8px;overflow:hidden;border:3px solid #10254f}
+.sign b{font-size:34px;line-height:1.3;display:block;padding-top:6px}.sign small{font-size:15px}.sign div{background:var(--c);color:#fff;display:flex;justify-content:space-between;padding:3px 12px;font-size:14px;margin-top:6px}
+.info{text-align:center;padding:16px 16px 24px;min-height:300px}.info .stars{height:52px}.info .stars svg{width:52px;height:52px}
+.mv .far{animation:far 14s linear infinite}.mv .hill{animation:mv 5s linear infinite}.mv .fore{animation:mv 1.5s linear infinite}
+.r .far,.r .hill,.r .fore{animation-direction:reverse}@keyframes mv{to{transform:translateX(1200px)}}@keyframes far{from{transform:translateX(-300px)}to{transform:translateX(900px)}}
+.new{background:var(--yel);color:#10254f;border-radius:16px;padding:8px 16px;display:inline-block;margin-top:8px}
+/* 保護者 */
+#parent{font-weight:500;font-size:16px}.pc{background:var(--soft);border-radius:18px;padding:18px;margin-top:14px;display:grid;gap:12px}
+.pc h2{font-size:22px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%}
+.red{color:light-dark(#b3261e,#ffb4ab)}
+@media(max-height:620px){.pic{font-size:64px}.mic{width:92px;height:92px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ろせんと れっしゃ */
+#lines{padding-bottom:30px}.lh{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:14px max(16px,4vw)}
+.ln{background:var(--lc);color:#fff;padding:18px max(16px,4vw) 22px}.ln h2{font-size:22px;line-height:1.3}.ln h2 small{display:block;font-size:16px;font-weight:700}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.ms button{background:#fff;color:#10254f;border-radius:18px;padding:12px;text-align:left;line-height:1.35;font-size:14px;border:5px solid transparent}.ms button.on{border-color:var(--yel)}.ms svg.t{width:100%;display:block;margin-bottom:6px}.ms b{font-size:21px;display:block}
+.ms .bar{height:9px;margin-top:5px;background:#d5deea}
+.ln.lk{background:light-dark(#66728c,#2a3357)}.lk p{display:flex;gap:10px;align-items:center;margin-top:8px}.lk .ms button{opacity:.6;cursor:default}
+/* かいわ */
+.talk{display:flex;gap:12px;align-items:center;width:min(100%,680px);text-align:left}.talk>svg{width:clamp(84px,22vw,130px);flex:none}
+.bub{background:#fff;color:#10254f;border-radius:22px;padding:14px 18px;flex:1;position:relative;display:grid;gap:4px;justify-items:start}.bub::before{content:"";position:absolute;left:-14px;top:50%;border:10px solid transparent;border-right-color:#fff;border-left:0;border-right-width:16px;margin-top:-10px}
+.bub b{font-size:clamp(20px,5vw,28px);line-height:1.25}.bub span{color:#4a5a7c;font-size:16px}#play .bub .pl{background:#e4f1fc;padding:4px 14px;font-size:15px}
+.ch.v{grid-template-columns:minmax(0,1fr);width:min(100%,680px);gap:10px}.ch.v button{min-height:62px;padding:8px 14px;font-size:clamp(18px,4.6vw,23px);line-height:1.25;border-width:5px;grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;column-gap:12px}.ch.v small{display:block;font:500 15px/1.35 "M PLUS Rounded 1c",sans-serif;color:#4a5a7c}
+.ch.v button svg{width:1.3em;height:1.3em}
+.tk .st{font-size:clamp(25px,6.4vw,38px);line-height:1.25;display:block}.tk .sp{font-size:62px;line-height:1.2}
+.led{background:#0d1117;color:#ffb52e;border-radius:10px;border:4px solid #3c4657;padding:14px 16px;margin:14px auto;width:min(100%,640px);min-height:104px;display:grid;place-content:center;font-size:clamp(19px,5vw,26px);line-height:1.4}
+body{word-break:auto-phrase}.nw{white-space:nowrap}.ms svg.t{background:linear-gradient(#8fd0f7,#d6effd);border-radius:10px;padding:10px 6px 0}
+.bar i{border-radius:9px}.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:24px;height:24px;flex:none;accent-color:var(--blue)}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.lr .bar{grid-column:1/-1}
+textarea{font:14px/1.4 monospace;padding:10px;border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}textarea:focus-visible{outline:4px solid var(--yel)}
+.pc .pl{background:var(--bg);border:2px solid var(--line)}
